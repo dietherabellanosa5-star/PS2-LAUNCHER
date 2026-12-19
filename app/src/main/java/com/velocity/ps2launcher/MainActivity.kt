@@ -78,7 +78,18 @@ fun Screen() {
                 }
             }
         }
-        games = (imported + found).distinctBy { it.uri }
+        val hidden = prefs.getStringSet("hidden_games", emptySet()) ?: emptySet()
+        games = (imported + found).distinctBy { it.uri }.filterNot { it.uri.toString() in hidden }
+    }
+
+    fun removeGame(game: Game) {
+        games = games.filterNot { it.uri == game.uri }
+        val imported = (prefs.getStringSet("imported_games", emptySet()) ?: emptySet()).toMutableSet()
+        imported.removeAll { it.substringBefore("|") == game.uri.toString() }
+        val hidden = (prefs.getStringSet("hidden_games", emptySet()) ?: emptySet()).toMutableSet()
+        hidden.add(game.uri.toString())
+        prefs.edit().putStringSet("imported_games", imported).putStringSet("hidden_games", hidden).apply()
+        status = "Removed from My Library. The original file was not deleted."
     }
 
     LaunchedEffect(Unit) {
@@ -98,10 +109,14 @@ fun Screen() {
                 val ix = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                 if (c.moveToFirst() && ix >= 0) c.getString(ix) else null
             } ?: "PS2 game"
-            val updated = games + Game(uri, name)
-            games = updated
-            val saved = (prefs.getStringSet("imported_games", emptySet()) ?: emptySet()).toMutableSet()
-            saved.add(uri.toString() + "|" + name)
+            if (games.none { it.uri == uri }) {
+                games = games + Game(uri, name)
+                val saved = (prefs.getStringSet("imported_games", emptySet()) ?: emptySet()).toMutableSet()
+                saved.add(uri.toString() + "|" + name)
+                val hidden = (prefs.getStringSet("hidden_games", emptySet()) ?: emptySet()).toMutableSet()
+                hidden.remove(uri.toString())
+                prefs.edit().putStringSet("imported_games", saved).putStringSet("hidden_games", hidden).apply()
+            }
             prefs.edit().putStringSet("imported_games", saved).apply()
         }
     }
@@ -248,6 +263,9 @@ fun Screen() {
                                     Spacer(Modifier.width(11.dp))
                                     Text(game.name, color = Color.White, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
                                     Icon(Icons.Default.PlayArrow, null, tint = cyan)
+                                    IconButton(onClick = { removeGame(game) }) {
+                                        Icon(Icons.Default.DeleteOutline, contentDescription = "Remove from library", tint = Color(0xFFFF8A8A))
+                                    }
                                 }
                             }
                         }
