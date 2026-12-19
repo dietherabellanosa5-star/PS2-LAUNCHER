@@ -98,6 +98,7 @@ fun Screen() {
     var librarySearch by remember { mutableStateOf("") }
     var librarySortByName by remember { mutableStateOf(true) }
     var downloadFilter by remember { mutableStateOf("ALL") }
+    var downloadSearch by remember { mutableStateOf("") }
     var catalogueSearch by remember { mutableStateOf("") }
     var selectedCatalogueGame by remember { mutableStateOf<CatalogueGame?>(null) }
     var catalogueGenre by remember { mutableStateOf("ALL") }
@@ -492,8 +493,16 @@ fun Screen() {
                                 }
                             }
                         }
+                        OutlinedTextField(
+                            value = downloadSearch,
+                            onValueChange = { downloadSearch = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("Search downloads") },
+                            singleLine = true
+                        )
+                        Spacer(Modifier.height(6.dp))
                         val visibleEntries = entries.filter { entry ->
-                            when (downloadFilter) {
+                            entry.title.contains(downloadSearch, true) && when (downloadFilter) {
                                 "ACTIVE" -> entry.active
                                 "COMPLETED" -> entry.detail.startsWith("Completed")
                                 "FAILED" -> entry.detail.startsWith("Failed")
