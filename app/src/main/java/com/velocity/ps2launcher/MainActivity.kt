@@ -131,7 +131,9 @@ fun Screen() {
                     val state = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
                     val title = c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TITLE)) ?: "Downloaded PS2 game"
                     if (state == DownloadManager.STATUS_SUCCESSFUL) {
-                        dm.getUriForDownloadedFile(id)?.let { found.add(Game(it, "Downloaded: " + title)) }
+                        val modifiedIndex = c.getColumnIndex(DownloadManager.COLUMN_LAST_MODIFIED_TIMESTAMP)
+                        val addedAt = if (modifiedIndex >= 0) c.getLong(modifiedIndex) else 0L
+                        dm.getUriForDownloadedFile(id)?.let { found.add(Game(it, "Downloaded: " + title, addedAt)) }
                     } else if (state == DownloadManager.STATUS_FAILED) {
                         status = "A download failed. Check the URL and try again."
                     } else {
