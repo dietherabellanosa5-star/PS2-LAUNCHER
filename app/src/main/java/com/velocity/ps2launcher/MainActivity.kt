@@ -32,6 +32,27 @@ private val bg = Color(0xFF090D1A)
 private val panel = Color(0xFF17213A)
 private val cyan = Color(0xFF69DFFF)
 private data class Game(val uri: Uri, val name: String)
+private data class CatalogueGame(val title: String, val year: String, val genre: String, val studio: String)
+
+private val ps2Catalogue = listOf(
+    CatalogueGame("Grand Theft Auto: San Andreas", "2004", "Open-world action", "Rockstar North"),
+    CatalogueGame("God of War", "2005", "Action adventure", "Santa Monica Studio"),
+    CatalogueGame("God of War II", "2007", "Action adventure", "Santa Monica Studio"),
+    CatalogueGame("Gran Turismo 4", "2004", "Racing", "Polyphony Digital"),
+    CatalogueGame("Shadow of the Colossus", "2005", "Action adventure", "Team Ico"),
+    CatalogueGame("Ratchet & Clank: Up Your Arsenal", "2004", "Platform action", "Insomniac Games"),
+    CatalogueGame("Jak 3", "2004", "Platform action", "Naughty Dog"),
+    CatalogueGame("Tekken 5", "2004", "Fighting", "Namco"),
+    CatalogueGame("Need for Speed: Most Wanted", "2005", "Street racing", "EA Black Box"),
+    CatalogueGame("Tony Hawk's Underground 2", "2004", "Skateboarding", "Neversoft"),
+    CatalogueGame("Burnout 3: Takedown", "2004", "Arcade racing", "Criterion Games"),
+    CatalogueGame("Metal Gear Solid 3: Snake Eater", "2004", "Stealth action", "Konami"),
+    CatalogueGame("Okami", "2006", "Action adventure", "Clover Studio"),
+    CatalogueGame("Final Fantasy X", "2001", "Role-playing", "Square"),
+    CatalogueGame("Kingdom Hearts II", "2005", "Action role-playing", "Square Enix"),
+    CatalogueGame("Persona 4", "2008", "Role-playing", "Atlus")
+)
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +69,7 @@ fun Screen() {
     var tab by remember { mutableStateOf("HOME") }
     var games by remember { mutableStateOf(listOf<Game>()) }
     var search by remember { mutableStateOf("") }
+    var catalogueSearch by remember { mutableStateOf("") }
     var showDownload by remember { mutableStateOf(false) }
     var downloadUrl by remember { mutableStateOf("") }
     var downloadName by remember { mutableStateOf("") }
@@ -220,9 +242,44 @@ fun Screen() {
                         }
                         Spacer(Modifier.height(12.dp))
                         Surface(color = panel, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(16.dp)) {
-                                Text("COMMERCIAL PS2 CATALOGUE", color = Color.White, fontWeight = FontWeight.Bold)
-                                Text("Game titles and artwork can be catalogued, but commercial game files cannot be copied or redistributed here without permission. Add your own legally obtained game files in My Library.", color = Color.LightGray, fontSize = 11.sp)
+                            Column(Modifier.padding(14.dp)) {
+                                Text("PS2 GAME CATALOGUE", color = cyan, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                Text("Browse classic PlayStation 2 releases. These are catalogue details only; no commercial game files are hosted or distributed.", color = Color.LightGray, fontSize = 11.sp)
+                                Spacer(Modifier.height(10.dp))
+                                OutlinedTextField(
+                                    value = catalogueSearch,
+                                    onValueChange = { catalogueSearch = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    placeholder = { Text("Search title, genre or studio") },
+                                    singleLine = true
+                                )
+                                val listedGames = ps2Catalogue.filter {
+                                    it.title.contains(catalogueSearch, true) ||
+                                    it.genre.contains(catalogueSearch, true) ||
+                                    it.studio.contains(catalogueSearch, true) ||
+                                    it.year.contains(catalogueSearch, true)
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Text("${listedGames.size} TITLES", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                listedGames.forEach { game ->
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(Icons.Default.SportsEsports, null, tint = cyan, modifier = Modifier.size(22.dp))
+                                        Spacer(Modifier.width(9.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(game.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                            Text("${game.year} • ${game.genre}", color = Color.LightGray, fontSize = 10.sp)
+                                            Text(game.studio, color = Color.Gray, fontSize = 9.sp)
+                                        }
+                                        Text("PS2", color = cyan, fontWeight = FontWeight.Bold, fontSize = 9.sp)
+                                    }
+                                    Divider(color = Color(0xFF293650))
+                                }
+                                if (listedGames.isEmpty()) {
+                                    Text("NO MATCHING TITLES", color = Color.Gray, fontSize = 11.sp)
+                                }
                             }
                         }
                         Spacer(Modifier.height(12.dp))
