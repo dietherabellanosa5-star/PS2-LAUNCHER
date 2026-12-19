@@ -33,7 +33,7 @@ import kotlinx.coroutines.delay
 private val bg = Color(0xFF090D1A)
 private val panel = Color(0xFF17213A)
 private val cyan = Color(0xFF69DFFF)
-private data class Game(val uri: Uri, val name: String)
+private data class Game(val uri: Uri, val name: String, val addedAt: Long = 0L)
 private data class CatalogueGame(val title: String, val year: String, val genre: String, val studio: String)
 private data class DownloadEntry(val id: Long, val title: String, val detail: String, val active: Boolean, val progress: Int?)
 
@@ -114,9 +114,11 @@ fun Screen() {
     fun refreshDownloads() {
         val saved = prefs.getStringSet("imported_games", emptySet()) ?: emptySet()
         val imported = saved.mapNotNull { item ->
-            val split = item.indexOf("|")
-            if (split <= 0) null else runCatching {
-                Game(Uri.parse(item.substring(0, split)), item.substring(split + 1))
+            val parts = item.split("|", limit = 3)
+            if (parts.size < 2 || parts[0].isBlank()) null else runCatching {
+                val timestamp = parts.getOrNull(1)?.toLongOrNull() ?: 0L
+                val name = if (parts.size >= 3) parts[2] else parts[1]
+                Game(Uri.parse(parts[0]), name, timestamp)
             }.getOrNull()
         }
         val ids = prefs.getStringSet("download_ids", emptySet()) ?: emptySet()
@@ -171,8 +173,12 @@ fun Screen() {
     LaunchedEffect(Unit) {
         val saved = prefs.getStringSet("imported_games", emptySet()) ?: emptySet()
         val restored = saved.mapNotNull { item ->
-            val split = item.indexOf("|")
-            if (split <= 0) null else runCatching { Game(Uri.parse(item.substring(0, split)), item.substring(split + 1)) }.getOrNull()
+            val parts = item.split("|", limit = 3)
+            if (parts.size < 2 || parts[0].isBlank()) null else runCatching {
+                val timestamp = parts.getOrNull(1)?.toLongOrNull() ?: 0L
+                val name = if (parts.size >= 3) parts[2] else parts[1]
+                Game(Uri.parse(parts[0]), name, timestamp)
+            }.getOrNull()
         }
         games = restored
         refreshDownloads()
@@ -188,7 +194,7 @@ fun Screen() {
             if (games.none { it.uri == uri }) {
                 games = games + Game(uri, name)
                 val saved = (prefs.getStringSet("imported_games", emptySet()) ?: emptySet()).toMutableSet()
-                saved.add(uri.toString() + "|" + name)
+                saved.add(uri.toString() + "|" + System.currentTimeMillis() + "|" + name)
                 val hidden = (prefs.getStringSet("hidden_games", emptySet()) ?: emptySet()).toMutableSet()
                 hidden.remove(uri.toString())
                 prefs.edit().putStringSet("imported_games", saved).putStringSet("hidden_games", hidden).apply()
@@ -409,7 +415,7 @@ fun Screen() {
                             singleLine = true
                         )
                         val visibleGames = games.filter { it.name.contains(librarySearch, true) }
-                            .let { filtered -> if (librarySortByName) filtered.sortedBy { it.name.lowercase() } else filtered.asReversed() }
+                            .let { filtered -> if (librarySortByName) filtered.sortedBy { it.name.lowercase() } else filtered.sortedByDescending { it.addedAt } }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("${visibleGames.size} FILES", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             TextButton(onClick = { librarySortByName = !librarySortByName }) {
