@@ -718,9 +718,11 @@ fun Screen() {
                 TextButton(onClick = {
                     selectedLibraryGame = null
                     val intent = Intent(Intent.ACTION_VIEW).setDataAndType(game.uri, "application/octet-stream").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    val handlers = ctx.packageManager.queryIntentActivities(intent, 0)
-                    if (handlers.isEmpty()) Toast.makeText(ctx, "No compatible app found. Install a PS2 emulator and try again.", Toast.LENGTH_LONG).show()
-                    else runCatching { ctx.startActivity(Intent.createChooser(intent, "Open with PS2 emulator")) }
+                    runCatching {
+                        ctx.startActivity(Intent.createChooser(intent, "Open with PS2 emulator"))
+                    }.onFailure {
+                        Toast.makeText(ctx, "No compatible app found. Install a PS2 emulator and try again.", Toast.LENGTH_LONG).show()
+                    }
                 }) { Text("OPEN FILE") }
             }
         )
