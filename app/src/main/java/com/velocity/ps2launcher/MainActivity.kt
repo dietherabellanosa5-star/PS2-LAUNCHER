@@ -246,7 +246,7 @@ fun Screen() {
                                     ctx.packageManager.getLaunchIntentForPackage(app.packageName)?.let(ctx::startActivity)
                                 }) {
                                     Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Image(app.loadIcon(ctx.packageManager), null, modifier = Modifier.size(34.dp))
+                                        Icon(Icons.Default.Android, contentDescription = null, tint = cyan, modifier = Modifier.size(34.dp))
                                         Text(app.loadLabel(ctx.packageManager).toString(), color = Color.White, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
