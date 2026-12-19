@@ -34,7 +34,7 @@ private val panel = Color(0xFF17213A)
 private val cyan = Color(0xFF69DFFF)
 private data class Game(val uri: Uri, val name: String)
 private data class CatalogueGame(val title: String, val year: String, val genre: String, val studio: String)
-private data class DownloadEntry(val id: Long, val title: String, val detail: String, val active: Boolean)
+private data class DownloadEntry(val id: Long, val title: String, val detail: String, val active: Boolean, val progress: Int?)
 
 private val ps2Catalogue = listOf(
     CatalogueGame("Grand Theft Auto: San Andreas", "2004", "Open-world action", "Rockstar North"),
@@ -473,7 +473,7 @@ fun Screen() {
                                             DownloadManager.STATUS_FAILED -> "Failed • check the source URL"
                                             else -> "Status unavailable"
                                         }
-                                        DownloadEntry(id, title, detail, state == DownloadManager.STATUS_PENDING || state == DownloadManager.STATUS_RUNNING || state == DownloadManager.STATUS_PAUSED)
+                                        DownloadEntry(id, title, detail, state == DownloadManager.STATUS_PENDING || state == DownloadManager.STATUS_RUNNING || state == DownloadManager.STATUS_PAUSED, if (total > 0L && state == DownloadManager.STATUS_RUNNING) ((downloaded * 100L) / total).toInt().coerceIn(0, 100) else null)
                                     }
                                 }
                             }.getOrNull()
@@ -489,6 +489,10 @@ fun Screen() {
                                         Column(Modifier.weight(1f)) {
                                             Text(entry.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                             Text(entry.detail, color = Color.LightGray, fontSize = 10.sp)
+                                            entry.progress?.let { value ->
+                                                Spacer(Modifier.height(5.dp))
+                                                LinearProgressIndicator(progress = value / 100f, modifier = Modifier.fillMaxWidth(), color = cyan, trackColor = Color(0xFF34415B))
+                                            }
                                         }
                                         TextButton(onClick = {
                                             if (entry.active) dm.remove(entry.id)
