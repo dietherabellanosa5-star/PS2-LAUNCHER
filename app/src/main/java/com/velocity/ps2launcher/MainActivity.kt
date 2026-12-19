@@ -400,7 +400,7 @@ fun Screen() {
                                     runCatching { ctx.startActivity(Intent.createChooser(i, "Open with PS2 emulator")) }
                                 }) {
                                 Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.SportsEsports, null, tint = cyan)
+                                    CoverArt(game.name, Modifier.size(width = 66.dp, height = 84.dp))
                                     Spacer(Modifier.width(11.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(game.name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
@@ -517,6 +517,27 @@ fun Screen() {
             confirmButton = { TextButton(onClick = { queueDownload() }) { Text("DOWNLOAD") } },
             dismissButton = { TextButton(onClick = { showDownload = false }) { Text("CANCEL") } }
         )
+    }
+}
+
+
+@Composable
+private fun CoverArt(title: String, modifier: Modifier = Modifier) {
+    val palettes = listOf(
+        listOf(Color(0xFF164B66), Color(0xFF11172E)),
+        listOf(Color(0xFF58305F), Color(0xFF17152E)),
+        listOf(Color(0xFF76502A), Color(0xFF1D1B2D)),
+        listOf(Color(0xFF245B4B), Color(0xFF111C2B)),
+        listOf(Color(0xFF3B477D), Color(0xFF17182C))
+    )
+    val palette = palettes[(title.hashCode().ushr(1) % palettes.size)]
+    val mark = title.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.toString() }.joinToString("").uppercase()
+    Surface(shape = RoundedCornerShape(9.dp), modifier = modifier) {
+        Box(Modifier.fillMaxSize().background(Brush.linearGradient(palette)).padding(6.dp)) {
+            Text("PS2", color = Color.White.copy(alpha = 0.7f), fontSize = 8.sp, fontWeight = FontWeight.Black)
+            Text(mark.ifBlank { "PS" }, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.Center))
+            Text("GAME FILE", color = Color.White.copy(alpha = 0.7f), fontSize = 6.sp, letterSpacing = 1.sp, modifier = Modifier.align(Alignment.BottomCenter))
+        }
     }
 }
 
