@@ -52,6 +52,13 @@ fun Screen() {
     var status by remember { mutableStateOf("Downloads are checked when you open or refresh this screen.") }
 
     fun refreshDownloads() {
+        val saved = prefs.getStringSet("imported_games", emptySet()) ?: emptySet()
+        val imported = saved.mapNotNull { item ->
+            val split = item.indexOf("|")
+            if (split <= 0) null else runCatching {
+                Game(Uri.parse(item.substring(0, split)), item.substring(split + 1))
+            }.getOrNull()
+        }
         val ids = prefs.getStringSet("download_ids", emptySet()) ?: emptySet()
         val found = mutableListOf<Game>()
         ids.forEach { raw ->
@@ -62,7 +69,7 @@ fun Screen() {
                     val state = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
                     val title = c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TITLE)) ?: "Downloaded PS2 game"
                     if (state == DownloadManager.STATUS_SUCCESSFUL) {
-                        dm.getUriForDownloadedFile(id)?.let { found.add(Game(it, title)) }
+                        dm.getUriForDownloadedFile(id)?.let { found.add(Game(it, "Downloaded: " + title)) }
                     } else if (state == DownloadManager.STATUS_FAILED) {
                         status = "A download failed. Check the URL and try again."
                     } else {
@@ -71,7 +78,7 @@ fun Screen() {
                 }
             }
         }
-        games = (games.filterNot { it.name.startsWith("Downloaded: ") } + found.map { it.copy(name = "Downloaded: " + it.name) }).distinctBy { it.uri }
+        games = (imported + found).distinctBy { it.uri }
     }
 
     LaunchedEffect(Unit) {
