@@ -178,6 +178,9 @@ fun Screen() {
                     }
                 }
                 Spacer(Modifier.height(17.dp))
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                ) {
                 when (tab) {
                     "HOME" -> {
                         Surface(color = panel, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
@@ -272,17 +275,43 @@ fun Screen() {
                     "APPS" -> {
                         Text("ANDROID APPLICATIONS", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         OutlinedTextField(search, { search = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Search apps") }, singleLine = true)
-                        LazyVerticalGrid(columns = GridCells.Adaptive(90.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(apps.filter { it.loadLabel(ctx.packageManager).toString().contains(search, true) }) { app ->
-                                Surface(color = panel, shape = RoundedCornerShape(12.dp), modifier = Modifier.clickable {
-                                    ctx.packageManager.getLaunchIntentForPackage(app.packageName)?.let(ctx::startActivity)
-                                }) {
-                                    Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Icon(Icons.Default.Android, contentDescription = null, tint = cyan, modifier = Modifier.size(34.dp))
-                                        Text(app.loadLabel(ctx.packageManager).toString(), color = Color.White, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        val visibleApps = apps.filter {
+                            it.loadLabel(ctx.packageManager).toString().contains(search, true)
+                        }
+                        visibleApps.chunked(3).forEach { appRow ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                appRow.forEach { app ->
+                                    Surface(
+                                        color = panel,
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.weight(1f).clickable {
+                                            ctx.packageManager.getLaunchIntentForPackage(app.packageName)?.let(ctx::startActivity)
+                                        }
+                                    ) {
+                                        Column(
+                                            Modifier.padding(10.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Icon(Icons.Default.Android, contentDescription = null, tint = cyan, modifier = Modifier.size(34.dp))
+                                            Text(
+                                                app.loadLabel(ctx.packageManager).toString(),
+                                                color = Color.White,
+                                                fontSize = 10.sp,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
                                     }
                                 }
+                                repeat(3 - appRow.size) { Spacer(Modifier.weight(1f)) }
                             }
+                            Spacer(Modifier.height(8.dp))
+                        }
+                        if (visibleApps.isEmpty()) {
+                            Text("NO MATCHING APPS", color = Color.Gray, fontSize = 11.sp)
                         }
                     }
                     else -> {
@@ -297,6 +326,7 @@ fun Screen() {
                             }
                         }
                     }
+                }
                 }
             }
         }
