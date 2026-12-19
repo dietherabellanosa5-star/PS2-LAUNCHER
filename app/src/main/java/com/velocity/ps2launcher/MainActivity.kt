@@ -34,6 +34,7 @@ private val panel = Color(0xFF17213A)
 private val cyan = Color(0xFF69DFFF)
 private data class Game(val uri: Uri, val name: String)
 private data class CatalogueGame(val title: String, val year: String, val genre: String, val studio: String)
+private data class DownloadEntry(val id: Long, val title: String, val detail: String, val active: Boolean)
 
 private val ps2Catalogue = listOf(
     CatalogueGame("Grand Theft Auto: San Andreas", "2004", "Open-world action", "Rockstar North"),
@@ -238,7 +239,7 @@ fun Screen() {
                 }
                 Spacer(Modifier.height(17.dp))
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    listOf("HOME", "DISCOVER", "LIBRARY", "APPS", "SETTINGS").forEach { t ->
+                    listOf("HOME", "DISCOVER", "LIBRARY", "DOWNLOADS", "APPS", "SETTINGS").forEach { t ->
                         Surface(color = if (tab == t) cyan else panel, shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.width(72.dp).clickable { tab = t }) {
                             Text(t, color = if (tab == t) bg else Color.LightGray, fontSize = 8.sp,
@@ -442,6 +443,65 @@ fun Screen() {
                                 if (gameRow.size == 1) Spacer(Modifier.weight(1f))
                             }
                             Spacer(Modifier.height(9.dp))
+                        }
+                    }
+                    "DOWNLOADS" -> {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("DOWNLOAD MANAGER", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            IconButton(onClick = { refreshDownloads() }) { Icon(Icons.Default.Refresh, null, tint = cyan) }
+                        }
+                        Text("Track files queued by PS2 Launcher. Cancelling a transfer does not remove files already saved.", color = Color.LightGray, fontSize = 11.sp)
+                        Spacer(Modifier.height(10.dp))
+                        val downloadIds = (prefs.getStringSet("download_ids", emptySet()) ?: emptySet()).toList().mapNotNull { it.toLongOrNull() }
+                        val entries = downloadIds.mapNotNull { id ->
+                            runCatching {
+                                dm.query(DownloadManager.Query().setFilterById(id))?.use { cursor ->
+                                    if (!cursor.moveToFirst()) null else {
+                                        val titleIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TITLE)
+                                        val stateIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                                        val bytesIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
+                                        val totalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+                                        val title = if (titleIndex >= 0) cursor.getString(titleIndex) ?: "PS2 download" else "PS2 download"
+                                        val state = if (stateIndex >= 0) cursor.getInt(stateIndex) else DownloadManager.STATUS_FAILED
+                                        val downloaded = if (bytesIndex >= 0) cursor.getLong(bytesIndex) else 0L
+                                        val total = if (totalIndex >= 0) cursor.getLong(totalIndex) else -1L
+                                        val detail = when (state) {
+                                            DownloadManager.STATUS_PENDING -> "Waiting for network"
+                                            DownloadManager.STATUS_RUNNING -> if (total > 0L) "Downloading • ${(downloaded * 100L / total).coerceIn(0L, 100L)}%" else "Downloading"
+                                            DownloadManager.STATUS_PAUSED -> "Paused • waiting to resume"
+                                            DownloadManager.STATUS_SUCCESSFUL -> "Completed • available in My Library"
+                                            DownloadManager.STATUS_FAILED -> "Failed • check the source URL"
+                                            else -> "Status unavailable"
+                                        }
+                                        DownloadEntry(id, title, detail, state == DownloadManager.STATUS_PENDING || state == DownloadManager.STATUS_RUNNING || state == DownloadManager.STATUS_PAUSED)
+                                    }
+                                }
+                            }.getOrNull()
+                        }
+                        if (entries.isEmpty()) {
+                            Empty("NO DOWNLOADS", "Authorized downloads you start will appear here.")
+                        } else {
+                            entries.forEach { entry ->
+                                Surface(color = panel, shape = RoundedCornerShape(13.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.Download, null, tint = cyan, modifier = Modifier.size(25.dp))
+                                        Spacer(Modifier.width(10.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(entry.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                            Text(entry.detail, color = Color.LightGray, fontSize = 10.sp)
+                                        }
+                                        TextButton(onClick = {
+                                            if (entry.active) dm.remove(entry.id)
+                                            val updated = (prefs.getStringSet("download_ids", emptySet()) ?: emptySet()).toMutableSet()
+                                            updated.remove(entry.id.toString())
+                                            prefs.edit().putStringSet("download_ids", updated).apply()
+                                            refreshDownloads()
+                                        }) {
+                                            Text(if (entry.active) "CANCEL" else "DISMISS", color = if (entry.active) Color(0xFFFF8A8A) else cyan, fontSize = 9.sp)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                     "APPS" -> {
