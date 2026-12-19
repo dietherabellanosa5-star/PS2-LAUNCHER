@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import android.widget.ImageView
+import android.widget.Toast
 import kotlinx.coroutines.delay
 
 private val bg = Color(0xFF090D1A)
@@ -426,8 +427,20 @@ fun Screen() {
                                     }
                                     Surface(color = panel, shape = RoundedCornerShape(13.dp),
                                         modifier = Modifier.weight(1f).clickable {
-                                            val i = Intent(Intent.ACTION_VIEW).setDataAndType(game.uri, "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                            runCatching { ctx.startActivity(Intent.createChooser(i, "Open with PS2 emulator")) }
+                                            val extension = game.name.substringAfterLast('.', "").lowercase()
+                                            val supported = extension in setOf("iso", "chd", "cso", "zso")
+                                            if (!supported) {
+                                                Toast.makeText(ctx, "This file extension may not be supported by your PS2 emulator.", Toast.LENGTH_LONG).show()
+                                            }
+                                            val i = Intent(Intent.ACTION_VIEW)
+                                                .setDataAndType(game.uri, "application/octet-stream")
+                                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                            val handlers = ctx.packageManager.queryIntentActivities(i, 0)
+                                            if (handlers.isEmpty()) {
+                                                Toast.makeText(ctx, "No compatible app found. Install a PS2 emulator and try again.", Toast.LENGTH_LONG).show()
+                                            } else {
+                                                runCatching { ctx.startActivity(Intent.createChooser(i, "Open with PS2 emulator")) }
+                                            }
                                         }) {
                                         Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                             CoverArt(game.name, Modifier.fillMaxWidth().height(118.dp))
