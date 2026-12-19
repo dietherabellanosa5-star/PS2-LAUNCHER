@@ -415,7 +415,17 @@ fun Screen() {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                 gameRow.forEach { game ->
                                     val fileInfo = remember(game.uri) {
-                                        val mime = runCatching { ctx.contentResolver.getType(game.uri) }.getOrNull() ?: "Unknown file type"
+                                        val extension = game.name.substringAfterLast('.', "").lowercase()
+                                        val format = when (extension) {
+                                            "iso" -> "ISO image"
+                                            "chd" -> "CHD image"
+                                            "cso" -> "Compressed ISO"
+                                            "zso" -> "ZSO image"
+                                            "bin" -> "BIN file"
+                                            "cue" -> "CUE track sheet"
+                                            else -> if (extension.isBlank()) "No extension" else extension.uppercase() + " file"
+                                        }
+                                        val mime = runCatching { ctx.contentResolver.getType(game.uri) }.getOrNull() ?: "Unknown MIME type"
                                         val bytes = runCatching {
                                             ctx.contentResolver.query(game.uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
                                                 val index = cursor.getColumnIndex(OpenableColumns.SIZE)
@@ -423,7 +433,7 @@ fun Screen() {
                                             } ?: -1L
                                         }.getOrDefault(-1L)
                                         val size = if (bytes < 0) "Size unavailable" else if (bytes >= 1024L * 1024L * 1024L) String.format(java.util.Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0)) else String.format(java.util.Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
-                                        mime + " • " + size
+                                        format + " • " + size
                                     }
                                     Surface(color = panel, shape = RoundedCornerShape(13.dp),
                                         modifier = Modifier.weight(1f).clickable {
