@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import android.widget.ImageView
+import kotlinx.coroutines.delay
 
 private val bg = Color(0xFF090D1A)
 private val panel = Color(0xFF17213A)
@@ -150,6 +151,15 @@ fun Screen() {
         hidden.add(game.uri.toString())
         prefs.edit().putStringSet("imported_games", imported).putStringSet("hidden_games", hidden).apply()
         status = "Removed from My Library. The original file was not deleted."
+    }
+
+    LaunchedEffect(tab) {
+        if (tab == "LIBRARY") {
+            while (true) {
+                refreshDownloads()
+                delay(1500)
+            }
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -387,7 +397,7 @@ fun Screen() {
                             singleLine = true
                         )
                         val visibleGames = games.filter { it.name.contains(librarySearch, true) }
-                            .let { filtered -> if (librarySortByName) filtered.sortedBy { it.name.lowercase() } else filtered }
+                            .let { filtered -> if (librarySortByName) filtered.sortedBy { it.name.lowercase() } else filtered.asReversed() }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("${visibleGames.size} FILES", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             TextButton(onClick = { librarySortByName = !librarySortByName }) {
