@@ -117,7 +117,6 @@ fun Screen() {
                 hidden.remove(uri.toString())
                 prefs.edit().putStringSet("imported_games", saved).putStringSet("hidden_games", hidden).apply()
             }
-            prefs.edit().putStringSet("imported_games", saved).apply()
         }
     }
 
