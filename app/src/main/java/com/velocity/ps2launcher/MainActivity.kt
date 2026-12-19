@@ -97,6 +97,7 @@ fun Screen() {
     var search by remember { mutableStateOf("") }
     var librarySearch by remember { mutableStateOf("") }
     var librarySortByName by remember { mutableStateOf(true) }
+    var downloadFilter by remember { mutableStateOf("ALL") }
     var catalogueSearch by remember { mutableStateOf("") }
     var selectedCatalogueGame by remember { mutableStateOf<CatalogueGame?>(null) }
     var catalogueGenre by remember { mutableStateOf("ALL") }
@@ -478,10 +479,31 @@ fun Screen() {
                                 }
                             }.getOrNull()
                         }
-                        if (entries.isEmpty()) {
-                            Empty("NO DOWNLOADS", "Authorized downloads you start will appear here.")
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf("ALL", "ACTIVE", "COMPLETED", "FAILED").forEach { filter ->
+                                val count = when (filter) {
+                                    "ACTIVE" -> entries.count { it.active }
+                                    "COMPLETED" -> entries.count { it.detail.startsWith("Completed") }
+                                    "FAILED" -> entries.count { it.detail.startsWith("Failed") }
+                                    else -> entries.size
+                                }
+                                TextButton(onClick = { downloadFilter = filter }, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 2.dp)) {
+                                    Text("$filter $count", color = if (downloadFilter == filter) cyan else Color.LightGray, fontSize = 9.sp, fontWeight = if (downloadFilter == filter) FontWeight.Bold else FontWeight.Normal)
+                                }
+                            }
+                        }
+                        val visibleEntries = entries.filter { entry ->
+                            when (downloadFilter) {
+                                "ACTIVE" -> entry.active
+                                "COMPLETED" -> entry.detail.startsWith("Completed")
+                                "FAILED" -> entry.detail.startsWith("Failed")
+                                else -> true
+                            }
+                        }
+                        if (visibleEntries.isEmpty()) {
+                            Empty("NO DOWNLOADS", "Nothing matches this download filter.")
                         } else {
-                            entries.forEach { entry ->
+                            visibleEntries.forEach { entry ->
                                 Surface(color = panel, shape = RoundedCornerShape(13.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(Icons.Default.Download, null, tint = cyan, modifier = Modifier.size(25.dp))
