@@ -479,7 +479,7 @@ fun Screen() {
                                     }
                                 }
                             }.getOrNull()
-                        }
+                        }.sortedByDescending { it.id }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("DOWNLOAD ACTIVITY", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             TextButton(onClick = {
