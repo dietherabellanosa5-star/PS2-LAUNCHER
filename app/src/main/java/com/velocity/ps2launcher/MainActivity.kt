@@ -206,6 +206,21 @@ fun Screen() {
                                 Text("Game titles and artwork can be catalogued, but commercial game files cannot be copied or redistributed here without permission. Add your own legally obtained game files in My Library.", color = Color.LightGray, fontSize = 11.sp)
                             }
                         }
+                        Spacer(Modifier.height(12.dp))
+                        Surface(color = panel, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("SKATEBOARDING GAMES", color = cyan, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                Spacer(Modifier.height(8.dp))
+                                Text("SKATE 3", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("NOT AVAILABLE FOR PS2 • Skate 3 was released for PlayStation 3 and Xbox 360. There is no official PS2 edition to download or launch.", color = Color(0xFFFFC66D), fontSize = 11.sp)
+                                Spacer(Modifier.height(12.dp))
+                                Text("PS2 ALTERNATIVES", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("Tony Hawk's Underground 2  •  PS2", color = Color.LightGray, fontSize = 12.sp)
+                                Text("Tony Hawk's American Wasteland  •  PS2", color = Color.LightGray, fontSize = 12.sp)
+                                Spacer(Modifier.height(5.dp))
+                                Text("These are catalogue entries only. Import a legally obtained game file into My Library; the launcher does not provide commercial game downloads.", color = Color.Gray, fontSize = 10.sp)
+                            }
+                        }
                         Spacer(Modifier.height(10.dp))
                         Text(status, color = cyan, fontSize = 10.sp)
                     }
