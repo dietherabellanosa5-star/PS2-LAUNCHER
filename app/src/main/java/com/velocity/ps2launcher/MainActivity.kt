@@ -480,6 +480,18 @@ fun Screen() {
                                 }
                             }.getOrNull()
                         }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("DOWNLOAD ACTIVITY", color = cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            TextButton(onClick = {
+                                val finished = entries.filterNot { it.active }.map { it.id }.toSet()
+                                val updated = (prefs.getStringSet("download_ids", emptySet()) ?: emptySet()).toMutableSet()
+                                updated.removeAll { it.toLongOrNull() in finished }
+                                prefs.edit().putStringSet("download_ids", updated).apply()
+                                refreshDownloads()
+                            }, enabled = entries.any { !it.active }) {
+                                Text("CLEAR FINISHED", color = if (entries.any { !it.active }) cyan else Color.Gray, fontSize = 9.sp)
+                            }
+                        }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             listOf("ALL", "ACTIVE", "COMPLETED", "FAILED").forEach { filter ->
                                 val count = when (filter) {
