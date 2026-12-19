@@ -155,7 +155,7 @@ fun Screen() {
     }
 
     LaunchedEffect(tab) {
-        if (tab == "LIBRARY") {
+        if (tab == "LIBRARY" || tab == "DOWNLOADS") {
             while (true) {
                 refreshDownloads()
                 delay(1500)
