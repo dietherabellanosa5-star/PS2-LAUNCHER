@@ -50,7 +50,31 @@ private val ps2Catalogue = listOf(
     CatalogueGame("Okami", "2006", "Action adventure", "Clover Studio"),
     CatalogueGame("Final Fantasy X", "2001", "Role-playing", "Square"),
     CatalogueGame("Kingdom Hearts II", "2005", "Action role-playing", "Square Enix"),
-    CatalogueGame("Persona 4", "2008", "Role-playing", "Atlus")
+    CatalogueGame("Persona 4", "2008", "Role-playing", "Atlus"),
+    CatalogueGame("Persona 3 FES", "2007", "Role-playing", "Atlus"),
+    CatalogueGame("Dragon Quest VIII: Journey of the Cursed King", "2004", "Role-playing", "Level-5"),
+    CatalogueGame("Disgaea: Hour of Darkness", "2003", "Tactical role-playing", "Nippon Ichi Software"),
+    CatalogueGame("Devil May Cry 3: Dante's Awakening", "2005", "Action adventure", "Capcom"),
+    CatalogueGame("Resident Evil 4", "2005", "Survival action", "Capcom"),
+    CatalogueGame("Silent Hill 2", "2001", "Survival horror", "Team Silent"),
+    CatalogueGame("Ratchet & Clank: Going Commando", "2003", "Platform action", "Insomniac Games"),
+    CatalogueGame("Jak II", "2003", "Platform action", "Naughty Dog"),
+    CatalogueGame("Sly 2: Band of Thieves", "2004", "Stealth platformer", "Sucker Punch Productions"),
+    CatalogueGame("Prince of Persia: The Sands of Time", "2003", "Action adventure", "Ubisoft Montreal"),
+    CatalogueGame("Prince of Persia: Warrior Within", "2004", "Action adventure", "Ubisoft Montreal"),
+    CatalogueGame("Beyond Good & Evil", "2003", "Action adventure", "Ubisoft Montpellier"),
+    CatalogueGame("SSX 3", "2003", "Snowboarding", "EA Canada"),
+    CatalogueGame("Tony Hawk's American Wasteland", "2005", "Skateboarding", "Neversoft"),
+    CatalogueGame("NBA Street Vol. 2", "2003", "Sports", "EA Canada"),
+    CatalogueGame("Madden NFL 2005", "2004", "Sports", "EA Tiburon"),
+    CatalogueGame("WWE SmackDown! Here Comes the Pain", "2003", "Wrestling", "Yuke's"),
+    CatalogueGame("Virtua Fighter 4: Evolution", "2003", "Fighting", "Sega AM2"),
+    CatalogueGame("Soulcalibur II", "2003", "Fighting", "Project Soul"),
+    CatalogueGame("TimeSplitters 2", "2002", "First-person shooter", "Free Radical Design"),
+    CatalogueGame("SOCOM II: U.S. Navy SEALs", "2003", "Tactical shooter", "Zipper Interactive"),
+    CatalogueGame("Ace Combat 5: The Unsung War", "2004", "Flight combat", "Project Aces"),
+    CatalogueGame("SSX Tricky", "2001", "Snowboarding", "EA Canada"),
+    CatalogueGame("Ico", "2001", "Puzzle adventure", "Team Ico")
 )
 
 
