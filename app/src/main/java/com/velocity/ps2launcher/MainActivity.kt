@@ -301,10 +301,10 @@ fun Screen() {
                                                 factory = { viewContext ->
                                                     ImageView(viewContext).apply {
                                                         scaleType = ImageView.ScaleType.CENTER_INSIDE
-                                                        setImageDrawable(app.loadIcon())
+                                                        setImageDrawable(app.loadIcon(ctx.packageManager))
                                                     }
                                                 },
-                                                update = { imageView -> imageView.setImageDrawable(app.loadIcon()) },
+                                                update = { imageView -> imageView.setImageDrawable(app.loadIcon(ctx.packageManager)) },
                                                 modifier = Modifier.size(38.dp)
                                             )
                                             Text(
