@@ -219,10 +219,10 @@ fun Screen() {
                     Text("ANDROID EDITION", color = cyan, fontSize = 9.sp)
                 }
                 Spacer(Modifier.height(17.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf("HOME", "DISCOVER", "LIBRARY", "APPS", "SETTINGS").forEach { t ->
                         Surface(color = if (tab == t) cyan else panel, shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.weight(1f).clickable { tab = t }) {
+                            modifier = Modifier.width(72.dp).clickable { tab = t }) {
                             Text(t, color = if (tab == t) bg else Color.LightGray, fontSize = 8.sp,
                                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 12.dp),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -308,7 +308,7 @@ fun Screen() {
                                     val matchesCategory = when (catalogueGenre) {
                                         "ACTION" -> game.genre.contains("action", true) || game.genre.contains("stealth", true)
                                         "RACING" -> game.genre.contains("racing", true)
-                                        "SPORTS" -> game.genre.contains("skateboarding", true)
+                                        "SPORTS" -> game.genre.contains("sports", true) || game.genre.contains("skateboarding", true) || game.genre.contains("snowboarding", true) || game.genre.contains("wrestling", true)
                                         "RPG" -> game.genre.contains("role-playing", true)
                                         "FIGHTING" -> game.genre.contains("fighting", true)
                                         else -> true
