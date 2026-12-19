@@ -126,7 +126,14 @@ fun Screen() {
                     } else if (state == DownloadManager.STATUS_FAILED) {
                         status = "A download failed. Check the URL and try again."
                     } else {
-                        status = "A download is still running. Refresh in a moment."
+                        val downloaded = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                        val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                        status = if (total > 0L) {
+                            val percent = ((downloaded * 100L) / total).coerceIn(0L, 100L)
+                            "Downloading $title • $percent%"
+                        } else {
+                            "Downloading $title • ${if (downloaded > 0L) String.format(java.util.Locale.US, "%.1f MB", downloaded / (1024.0 * 1024.0)) else "starting"}"
+                        }
                     }
                 }
             }
