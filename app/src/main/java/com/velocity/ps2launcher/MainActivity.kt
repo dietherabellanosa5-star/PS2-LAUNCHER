@@ -74,7 +74,15 @@ fun Screen() {
         games = (games.filterNot { it.name.startsWith("Downloaded: ") } + found.map { it.copy(name = "Downloaded: " + it.name) }).distinctBy { it.uri }
     }
 
-    LaunchedEffect(Unit) { refreshDownloads() }
+    LaunchedEffect(Unit) {
+        val saved = prefs.getStringSet("imported_games", emptySet()) ?: emptySet()
+        val restored = saved.mapNotNull { item ->
+            val split = item.indexOf("|")
+            if (split <= 0) null else runCatching { Game(Uri.parse(item.substring(0, split)), item.substring(split + 1)) }.getOrNull()
+        }
+        games = restored
+        refreshDownloads()
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -83,7 +91,11 @@ fun Screen() {
                 val ix = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                 if (c.moveToFirst() && ix >= 0) c.getString(ix) else null
             } ?: "PS2 game"
-            games = games + Game(uri, name)
+            val updated = games + Game(uri, name)
+            games = updated
+            val saved = (prefs.getStringSet("imported_games", emptySet()) ?: emptySet()).toMutableSet()
+            saved.add(uri.toString() + "|" + name)
+            prefs.edit().putStringSet("imported_games", saved).apply()
         }
     }
 
