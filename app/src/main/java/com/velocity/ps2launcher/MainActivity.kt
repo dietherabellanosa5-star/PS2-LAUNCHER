@@ -101,6 +101,7 @@ fun Screen() {
     var downloadSearch by remember { mutableStateOf("") }
     var catalogueSearch by remember { mutableStateOf("") }
     var selectedCatalogueGame by remember { mutableStateOf<CatalogueGame?>(null) }
+    var gamePendingRemoval by remember { mutableStateOf<Game?>(null) }
     var catalogueGenre by remember { mutableStateOf("ALL") }
     var catalogueSortByYear by remember { mutableStateOf(false) }
     var showDownload by remember { mutableStateOf(false) }
@@ -435,7 +436,7 @@ fun Screen() {
                                             Text(fileInfo, color = Color.LightGray, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                                 Text("OPEN", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                                IconButton(onClick = { removeGame(game) }, modifier = Modifier.size(32.dp)) {
+                                                IconButton(onClick = { gamePendingRemoval = game }, modifier = Modifier.size(32.dp)) {
                                                     Icon(Icons.Default.DeleteOutline, contentDescription = "Remove from library", tint = Color(0xFFFF8A8A), modifier = Modifier.size(18.dp))
                                                 }
                                             }
@@ -618,6 +619,25 @@ fun Screen() {
                 }
             }
         }
+    }
+
+    gamePendingRemoval?.let { game ->
+        AlertDialog(
+            onDismissRequest = { gamePendingRemoval = null },
+            title = { Text("Remove from My Library?") },
+            text = {
+                Text("Remove ${game.name} from the launcher library? The original file will remain on your device.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    removeGame(game)
+                    gamePendingRemoval = null
+                }) { Text("REMOVE", color = Color(0xFFFF8A8A)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { gamePendingRemoval = null }) { Text("KEEP FILE") }
+            }
+        )
     }
 
     selectedCatalogueGame?.let { game ->
