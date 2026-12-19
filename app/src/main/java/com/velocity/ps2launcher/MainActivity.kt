@@ -203,13 +203,19 @@ fun Screen() {
             status = "Enter a valid direct HTTPS or HTTP file URL."
             return
         }
-        val name = downloadName.trim().ifBlank { "PS2 homebrew game" }
+        val requestedName = downloadName.trim().ifBlank { "PS2 homebrew game" }
+        val urlExtension = parsed.lastPathSegment?.substringAfterLast('.', "")?.lowercase().orEmpty()
+        val knownGameExtensions = setOf("iso", "chd", "cso", "zso")
+        val name = if (requestedName.substringAfterLast('.', "").isBlank() && urlExtension in knownGameExtensions) {
+            "$requestedName.$urlExtension"
+        } else requestedName
+        val safeName = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(100).ifBlank { "PS2_download" }
         runCatching {
             val request = DownloadManager.Request(parsed)
                 .setTitle(name)
-                .setDescription("PS2 Launcher download")
+                .setDescription("PS2 Launcher authorized file download")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "PS2Launcher/" + name.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "PS2Launcher/" + safeName)
                 .setAllowedOverMetered(true)
                 .setAllowedOverRoaming(false)
             val id = dm.enqueue(request)
