@@ -103,6 +103,7 @@ fun Screen() {
     var catalogueSearch by remember { mutableStateOf("") }
     var selectedCatalogueGame by remember { mutableStateOf<CatalogueGame?>(null) }
     var gamePendingRemoval by remember { mutableStateOf<Game?>(null) }
+    var selectedLibraryGame by remember { mutableStateOf<Game?>(null) }
     var catalogueGenre by remember { mutableStateOf("ALL") }
     var catalogueSortByYear by remember { mutableStateOf(false) }
     var showDownload by remember { mutableStateOf(false) }
@@ -459,6 +460,9 @@ fun Screen() {
                                             Text(fileInfo, color = Color.LightGray, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                                 Text("OPEN", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                                IconButton(onClick = { selectedLibraryGame = game }, modifier = Modifier.size(32.dp)) {
+                                                    Icon(Icons.Default.Info, contentDescription = "Game file details", tint = cyan, modifier = Modifier.size(17.dp))
+                                                }
                                                 IconButton(onClick = { gamePendingRemoval = game }, modifier = Modifier.size(32.dp)) {
                                                     Icon(Icons.Default.DeleteOutline, contentDescription = "Remove from library", tint = Color(0xFFFF8A8A), modifier = Modifier.size(18.dp))
                                                 }
@@ -659,6 +663,51 @@ fun Screen() {
             },
             dismissButton = {
                 TextButton(onClick = { gamePendingRemoval = null }) { Text("KEEP FILE") }
+            }
+        )
+    }
+
+    selectedLibraryGame?.let { game ->
+        val extension = game.name.substringAfterLast('.', "").lowercase()
+        val format = when (extension) {
+            "iso" -> "ISO disc image"
+            "chd" -> "CHD compressed image"
+            "cso" -> "Compressed ISO image"
+            "zso" -> "ZSO compressed image"
+            "bin" -> "BIN data file"
+            "cue" -> "CUE track sheet"
+            else -> if (extension.isBlank()) "Unknown format" else extension.uppercase() + " file"
+        }
+        val mime = runCatching { ctx.contentResolver.getType(game.uri) }.getOrNull() ?: "Not provided"
+        val size = runCatching {
+            ctx.contentResolver.query(game.uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                val index = cursor.getColumnIndex(OpenableColumns.SIZE)
+                if (cursor.moveToFirst() && index >= 0 && !cursor.isNull(index)) cursor.getLong(index) else -1L
+            } ?: -1L
+        }.getOrDefault(-1L)
+        val sizeLabel = if (size < 0L) "Unavailable" else if (size >= 1024L * 1024L * 1024L) String.format(java.util.Locale.US, "%.2f GB", size / (1024.0 * 1024.0 * 1024.0)) else String.format(java.util.Locale.US, "%.1f MB", size / (1024.0 * 1024.0))
+        AlertDialog(
+            onDismissRequest = { selectedLibraryGame = null },
+            title = { Text("Game file details") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(game.name, color = cyan, fontWeight = FontWeight.Bold)
+                    Text("Detected format: " + format)
+                    Text("File size: " + sizeLabel)
+                    Text("MIME type: " + mime)
+                    Text("Storage provider: " + (game.uri.authority ?: "Unavailable"))
+                    Text("Compatibility depends on the installed emulator and the actual file. These details do not verify that the game image is valid.", color = Color.Gray, fontSize = 11.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { selectedLibraryGame = null }) { Text("CLOSE") } },
+            dismissButton = {
+                TextButton(onClick = {
+                    selectedLibraryGame = null
+                    val intent = Intent(Intent.ACTION_VIEW).setDataAndType(game.uri, "application/octet-stream").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    val handlers = ctx.packageManager.queryIntentActivities(intent, 0)
+                    if (handlers.isEmpty()) Toast.makeText(ctx, "No compatible app found. Install a PS2 emulator and try again.", Toast.LENGTH_LONG).show()
+                    else runCatching { ctx.startActivity(Intent.createChooser(intent, "Open with PS2 emulator")) }
+                }) { Text("OPEN FILE") }
             }
         )
     }
