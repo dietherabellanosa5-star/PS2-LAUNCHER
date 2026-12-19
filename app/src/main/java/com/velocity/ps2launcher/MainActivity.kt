@@ -71,6 +71,8 @@ fun Screen() {
     var search by remember { mutableStateOf("") }
     var catalogueSearch by remember { mutableStateOf("") }
     var selectedCatalogueGame by remember { mutableStateOf<CatalogueGame?>(null) }
+    var catalogueGenre by remember { mutableStateOf("ALL") }
+    var catalogueSortByYear by remember { mutableStateOf(false) }
     var showDownload by remember { mutableStateOf(false) }
     var downloadUrl by remember { mutableStateOf("") }
     var downloadName by remember { mutableStateOf("") }
@@ -254,13 +256,44 @@ fun Screen() {
                                     placeholder = { Text("Search title, genre or studio") },
                                     singleLine = true
                                 )
-                                val listedGames = ps2Catalogue.filter {
-                                    it.title.contains(catalogueSearch, true) ||
-                                    it.genre.contains(catalogueSearch, true) ||
-                                    it.studio.contains(catalogueSearch, true) ||
-                                    it.year.contains(catalogueSearch, true)
-                                }
+                                val categories = listOf("ALL", "ACTION", "RACING", "SPORTS", "RPG", "FIGHTING")
                                 Spacer(Modifier.height(8.dp))
+                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    categories.forEach { category ->
+                                        val active = catalogueGenre == category
+                                        Surface(
+                                            color = if (active) cyan else Color(0xFF25314A),
+                                            shape = RoundedCornerShape(20.dp),
+                                            modifier = Modifier.clickable { catalogueGenre = category }
+                                        ) {
+                                            Text(category, color = if (active) bg else Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp))
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text(if (catalogueSortByYear) "SORT: OLDEST FIRST" else "SORT: TITLE A-Z", color = Color.LightGray, fontSize = 9.sp)
+                                    TextButton(onClick = { catalogueSortByYear = !catalogueSortByYear }) { Text("CHANGE SORT", color = cyan, fontSize = 9.sp) }
+                                }
+                                val listedGames = ps2Catalogue.filter { game ->
+                                    val matchesSearch = game.title.contains(catalogueSearch, true) ||
+                                        game.genre.contains(catalogueSearch, true) ||
+                                        game.studio.contains(catalogueSearch, true) ||
+                                        game.year.contains(catalogueSearch, true)
+                                    val matchesCategory = when (catalogueGenre) {
+                                        "ACTION" -> game.genre.contains("action", true) || game.genre.contains("stealth", true)
+                                        "RACING" -> game.genre.contains("racing", true)
+                                        "SPORTS" -> game.genre.contains("skateboarding", true)
+                                        "RPG" -> game.genre.contains("role-playing", true)
+                                        "FIGHTING" -> game.genre.contains("fighting", true)
+                                        else -> true
+                                    }
+                                    matchesSearch && matchesCategory
+                                }.let { filtered ->
+                                    if (catalogueSortByYear) filtered.sortedBy { it.year.toIntOrNull() ?: 0 }
+                                    else filtered.sortedBy { it.title.lowercase() }
+                                }
+                                Spacer(Modifier.height(4.dp))
                                 Text("${listedGames.size} TITLES", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                 listedGames.forEach { game ->
                                     Row(
