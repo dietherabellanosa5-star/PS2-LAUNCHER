@@ -70,6 +70,7 @@ fun Screen() {
     var games by remember { mutableStateOf(listOf<Game>()) }
     var search by remember { mutableStateOf("") }
     var catalogueSearch by remember { mutableStateOf("") }
+    var selectedCatalogueGame by remember { mutableStateOf<CatalogueGame?>(null) }
     var showDownload by remember { mutableStateOf(false) }
     var downloadUrl by remember { mutableStateOf("") }
     var downloadName by remember { mutableStateOf("") }
@@ -263,7 +264,7 @@ fun Screen() {
                                 Text("${listedGames.size} TITLES", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                 listedGames.forEach { game ->
                                     Row(
-                                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                                        Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable { selectedCatalogueGame = game },
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(Icons.Default.SportsEsports, null, tint = cyan, modifier = Modifier.size(22.dp))
@@ -398,6 +399,24 @@ fun Screen() {
                 }
             }
         }
+    }
+
+    selectedCatalogueGame?.let { game ->
+        AlertDialog(
+            onDismissRequest = { selectedCatalogueGame = null },
+            title = { Text(game.title) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("PLAYSTATION 2 CATALOGUE ENTRY", color = cyan, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                    Text("Release year: " + game.year)
+                    Text("Genre: " + game.genre)
+                    Text("Developer: " + game.studio)
+                    Text("Platform: PlayStation 2")
+                    Text("This entry provides reference information only. It does not include a game download.", color = Color.Gray, fontSize = 11.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { selectedCatalogueGame = null }) { Text("CLOSE") } }
+        )
     }
 
     if (showDownload) {
