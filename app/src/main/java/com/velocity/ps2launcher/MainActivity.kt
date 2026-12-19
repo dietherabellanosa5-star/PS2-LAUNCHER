@@ -93,6 +93,7 @@ fun Screen() {
     var tab by remember { mutableStateOf("HOME") }
     var games by remember { mutableStateOf(listOf<Game>()) }
     var search by remember { mutableStateOf("") }
+    var librarySearch by remember { mutableStateOf("") }
     var catalogueSearch by remember { mutableStateOf("") }
     var selectedCatalogueGame by remember { mutableStateOf<CatalogueGame?>(null) }
     var catalogueGenre by remember { mutableStateOf("ALL") }
@@ -370,8 +371,29 @@ fun Screen() {
                         Spacer(Modifier.height(8.dp))
                         Text(status, color = cyan, fontSize = 10.sp)
                         Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = librarySearch,
+                            onValueChange = { librarySearch = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("Search your library") },
+                            singleLine = true
+                        )
+                        val visibleGames = games.filter { it.name.contains(librarySearch, true) }
+                        Text("${visibleGames.size} FILES", color = cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         if (games.isEmpty()) Empty("LIBRARY EMPTY", "Import a game file or add an authorized download from Discover.")
-                        else games.forEach { game ->
+                        else if (visibleGames.isEmpty()) Empty("NO MATCHES", "Try another file name.")
+                        else visibleGames.forEach { game ->
+                            val fileInfo = remember(game.uri) {
+                                val mime = runCatching { ctx.contentResolver.getType(game.uri) }.getOrNull() ?: "Unknown file type"
+                                val bytes = runCatching {
+                                    ctx.contentResolver.query(game.uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                                        val index = cursor.getColumnIndex(OpenableColumns.SIZE)
+                                        if (cursor.moveToFirst() && index >= 0 && !cursor.isNull(index)) cursor.getLong(index) else -1L
+                                    } ?: -1L
+                                }.getOrDefault(-1L)
+                                val size = if (bytes < 0) "Size unavailable" else if (bytes >= 1024L * 1024L * 1024L) String.format(java.util.Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0)) else String.format(java.util.Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+                                mime + " • " + size
+                            }
                             Surface(color = panel, shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable {
                                     val i = Intent(Intent.ACTION_VIEW).setDataAndType(game.uri, "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -380,7 +402,10 @@ fun Screen() {
                                 Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.SportsEsports, null, tint = cyan)
                                     Spacer(Modifier.width(11.dp))
-                                    Text(game.name, color = Color.White, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
+                                    Column(Modifier.weight(1f)) {
+                                        Text(game.name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
+                                        Text(fileInfo, color = Color.LightGray, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
                                     Icon(Icons.Default.PlayArrow, null, tint = cyan)
                                     IconButton(onClick = { removeGame(game) }) {
                                         Icon(Icons.Default.DeleteOutline, contentDescription = "Remove from library", tint = Color(0xFFFF8A8A))
