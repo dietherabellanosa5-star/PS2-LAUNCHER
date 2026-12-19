@@ -25,6 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.ImageView
 
 private val bg = Color(0xFF090D1A)
 private val panel = Color(0xFF17213A)
@@ -295,7 +297,16 @@ fun Screen() {
                                             Modifier.padding(10.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Icon(Icons.Default.Android, contentDescription = null, tint = cyan, modifier = Modifier.size(34.dp))
+                                            AndroidView(
+                                                factory = { viewContext ->
+                                                    ImageView(viewContext).apply {
+                                                        scaleType = ImageView.ScaleType.CENTER_INSIDE
+                                                        setImageDrawable(app.loadIcon())
+                                                    }
+                                                },
+                                                update = { imageView -> imageView.setImageDrawable(app.loadIcon()) },
+                                                modifier = Modifier.size(38.dp)
+                                            )
                                             Text(
                                                 app.loadLabel(ctx.packageManager).toString(),
                                                 color = Color.White,
